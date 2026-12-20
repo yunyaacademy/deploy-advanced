@@ -14,3 +14,5 @@ node_modules/
 !.env.example
 
 docs/server.md
+
+out/
