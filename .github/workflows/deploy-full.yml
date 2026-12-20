@@ -1,0 +1,95 @@
+name: 部署 TextLab 前后端
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 避免两次发布同时写入服务器，正在部署的任务允许执行完毕。
+concurrency:
+  group: textlab-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SSH_TARGET: ${{ secrets.SSH_TARGET }}
+
+    steps:
+      - name: 取出本次提交
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: 准备 Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: 构建并检查前端静态页面
+        working-directory: frontend
+        env:
+          # 由 Nginx 将同域的 /api 请求转发给后端。
+          NEXT_PUBLIC_API_BASE_URL: ''
+        run: |
+          npm ci
+          npm run build
+          test -s out/index.html
+          test -s out/text-lab.html
+
+      - name: 配置 SSH 并检查服务器环境
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          : "${SSH_TARGET:?缺少 SSH_TARGET}"
+          : "${SSH_PRIVATE_KEY:?缺少 SSH_PRIVATE_KEY}"
+          : "${SSH_KNOWN_HOSTS:?缺少 SSH_KNOWN_HOSTS}"
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ConnectTimeout 15
+          EOF
+          ssh "$SSH_TARGET" 'bash -e' <<'REMOTE'
+            cd /home/deploy-advanced
+            test -w frontend/out
+            test -w backend
+            test -s backend/.env
+            test -x backend/.venv/bin/python
+            command -v rsync
+            command -v curl
+            command -v systemctl
+          REMOTE
+
+      - name: 发布前端静态页面
+        run: |
+          rsync -rtz --delay-updates --delete-after \
+            frontend/out/ "$SSH_TARGET:/home/deploy-advanced/frontend/out/"
+
+      - name: 同步本次提交的后端代码
+        run: |
+          # 保留服务器的配置、虚拟环境和运行数据。
+          rsync -rtz --delay-updates \
+            --exclude='.env*' --exclude='.venv/' --exclude='__pycache__/' \
+            --exclude='*.db' --exclude='history.json' \
+            backend/ "$SSH_TARGET:/home/deploy-advanced/backend/"
+
+      - name: 更新依赖、重启后端并检查接口
+        run: |
+          ssh "$SSH_TARGET" 'bash -e' <<'REMOTE'
+            cd /home/deploy-advanced/backend
+            .venv/bin/python -m pip install -r requirements.txt
+            systemctl restart textlab-backend
+            curl -fsS --retry 12 --retry-delay 2 --retry-connrefused \
+              --max-time 5 -o /dev/null http://127.0.0.1:8000/api/profile
+            systemctl is-active --quiet textlab-backend
+          REMOTE
