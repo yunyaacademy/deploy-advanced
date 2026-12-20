@@ -1,0 +1,65 @@
+[
+  {
+    "text": "今晚夜色真美",
+    "score": 0.93,
+    "label": "偏积极",
+    "pinyin": "jīn wǎn yè sè zhēn měi",
+    "created_at": "2026-12-13T07:53:13+00:00"
+  },
+  {
+    "text": "中国足球踢的真不行",
+    "score": 0.15,
+    "label": "偏消极",
+    "pinyin": "zhōng guó zú qiú tī de zhēn bù xíng",
+    "created_at": "2026-12-13T07:53:36+00:00"
+  },
+  {
+    "text": "今晚夜色很美",
+    "score": 0.96,
+    "label": "偏积极",
+    "pinyin": "jīn wǎn yè sè hěn měi",
+    "created_at": "2026-12-18T06:09:03+00:00"
+  },
+  {
+    "text": "拦路雨偏似雪花，饮泣的你痛吗",
+    "score": 0.03,
+    "label": "偏消极",
+    "pinyin": "lán lù yǔ piān shì xuě huā ， yǐn qì de nǐ tòng ma",
+    "created_at": "2026-12-18T06:09:53+00:00"
+  },
+  {
+    "text": "我会枯树生出芽，开出新的花",
+    "score": 0.98,
+    "label": "偏积极",
+    "pinyin": "wǒ huì kū shù shēng chū yá ， kāi chū xīn de huā",
+    "created_at": "2026-12-18T06:10:19+00:00"
+  },
+  {
+    "text": "后来再，未见过，那么美的日落",
+    "score": 0.64,
+    "label": "偏积极",
+    "pinyin": "hòu lái zài ， wèi jiàn guò ， nà me měi de rì luò",
+    "created_at": "2026-12-18T06:10:53+00:00"
+  },
+  {
+    "text": "he say one day, you'll leave this world behind",
+    "score": 0.45,
+    "label": "中性",
+    "pinyin": "he say one day, you'll leave this world behind",
+    "created_at": "2026-12-18T06:11:12+00:00"
+  },
+  {
+    "text": "今晚夜色真美",
+    "score": 0.93,
+    "label": "偏积极",
+    "pinyin": "jīn wǎn yè sè zhēn měi",
+    "created_at": "2026-12-18T06:15:11+00:00"
+  },
+  {
+    "text": "今晚夜色真美",
+    "score": 0.93,
+    "label": "偏积极",
+    "pinyin": "jīn wǎn yè sè zhēn měi",
+    "created_at": "2026-12-18T06:17:26+00:00"
+  }
+]
